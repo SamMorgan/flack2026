@@ -277,20 +277,58 @@ class LazyImg extends HTMLElement {
       super();
   }
   connectedCallback() {
-      this.imgLoaded(this.querySelector('img'))
-          .then(() => {
-              this.classList.add('loaded')
-          })
-          .catch(error => {
-              this.classList.add('error')
-          })
+      const img = this.querySelector('img');
+      if (!img) return;
+
+      const markLoaded = () => {
+        this.imgLoaded(img)
+          .then(() => this.classList.add('loaded'))
+          .catch(() => this.classList.add('error'));
+      };
+
+      const loadImage = () => {
+        if (img.dataset.src && !img.getAttribute('src')) {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        }
+        markLoaded();
+      };
+
+      if (img.dataset.src && !img.getAttribute('src')) {
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                loadImage();
+                observer.disconnect();
+              }
+            });
+          }, {
+            rootMargin: '300px 0px',
+            threshold: 0.01
+          });
+          observer.observe(this);
+        } else {
+          loadImage();
+        }
+      } else {
+        markLoaded();
+      }
   }
   imgLoaded = (img) => {
       return new Promise((resolve, reject) => {
+          if (!img || !img.src) {
+            reject();
+            return;
+          }
+          if (img.complete && img.naturalWidth) {
+            resolve(img);
+            return;
+          }
           const image = new Image();
           image.src = img.src;
           image.onload = () => resolve(img);
-          //image.onerror = () => reject(new Error(`Failed to load image: ${img.src}`));
+          image.onerror = () => reject();
       });
   }
 }
@@ -303,9 +341,38 @@ class RolloverSlider extends HTMLElement {
       super();
   }
   connectedCallback() {
-      imagesLoaded(this, () => {
-        this.classList.add('loaded')
-      })
+      const imgs = Array.from(this.querySelectorAll('img[data-src]'));
+      if (!imgs.length) {
+        imagesLoaded(this, () => this.classList.add('loaded'));
+        return;
+      }
+
+      const loadImages = () => {
+        imgs.forEach((img) => {
+          if (img.dataset.src && !img.src) {
+            img.src = img.dataset.src;
+            img.removeAttribute('data-src');
+          }
+        });
+        imagesLoaded(this, () => this.classList.add('loaded'));
+      };
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              loadImages();
+              observer.disconnect();
+            }
+          });
+        }, {
+          rootMargin: '200px 0px',
+          threshold: 0.01
+        });
+        observer.observe(this);
+      } else {
+        loadImages();
+      }
   }
 
 }

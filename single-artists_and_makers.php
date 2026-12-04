@@ -70,10 +70,11 @@
                     echo '<div class="overlay-slider" id="overlay-slider">';
                     $total = count($images);      
                     foreach( $images as $image ):
+                        $src = ! empty($image['sizes']['large']) ? $image['sizes']['large'] : $image['url'];
                         echo '
                             <div class="slide">
                                 <lazy-img class="imgwrap">
-                                    <img src="'.$image['url'].'">
+                                    <img data-src="'.esc_url($src).'" alt="'.esc_attr($image['alt']).'" decoding="async">
                                 </lazy-img>
                             </div>
                             ';                  

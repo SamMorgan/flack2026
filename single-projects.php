@@ -14,10 +14,11 @@
                         while( have_rows('project_gallery_scroll') ): the_row(); 
                             if( get_row_layout() == 'single_image' ): 
                                 $image = get_sub_field('image');
+                                $src = ! empty($image['sizes']['large']) ? $image['sizes']['large'] : $image['url'];
                                 echo '
                                     <div class="project-image-wrap landscape" data-counter="'.$i.'">
                                         <lazy-img class="imgwrap project-img">
-                                            <img src="'.$image['url'].'" data-index="'.$i.'">
+                                            <img data-src="'.esc_url($src).'" data-index="'.$i.'" alt="'.esc_attr($image['alt']).'" decoding="async">
                                         </lazy-img>
                                     </div>
                                     '; 
@@ -28,20 +29,22 @@
                                 $image_right = get_sub_field('image_right');
 
                                 if($image_left){ 
+                                    $src_left = ! empty($image_left['sizes']['large']) ? $image_left['sizes']['large'] : $image_left['url'];
                                     echo '<div class="project-image-wrap portrait portrait-left" data-counter="'.$i.'">
-                                            <div class="imgwrap project-img">
-                                                <img src="'.$image_left['url'].'" data-index="'.$i.'">
-                                            </div>
+                                            <lazy-img class="imgwrap project-img">
+                                                <img data-src="'.esc_url($src_left).'" data-index="'.$i.'" alt="'.esc_attr($image_left['alt']).'" decoding="async">
+                                            </lazy-img>
                                         </div>'; 
                                     $thumbs .= '<li class="thumb"><div class="thumbwrap"><div class="thumb-center"><img class="button" src="'.$image_left['sizes']['medium'].'"></div></div><div class="num">'.$i.'</div></li>';
                                     $i++; 
                                 }
 
                                 if($image_right){ 
+                                    $src_right = ! empty($image_right['sizes']['large']) ? $image_right['sizes']['large'] : $image_right['url'];
                                     echo '<div class="project-image-wrap portrait portrait-right" data-counter="'.$i.'">
-                                            <div class="imgwrap project-img">
-                                                <img src="'.$image_right['url'].'" data-index="'.$i.'">
-                                            </div>
+                                            <lazy-img class="imgwrap project-img">
+                                                <img data-src="'.esc_url($src_right).'" data-index="'.$i.'" alt="'.esc_attr($image_right['alt']).'" decoding="async">
+                                            </lazy-img>
                                         </div>'; 
                                     $thumbs .= '<li class="thumb"><div class="thumbwrap"><div class="thumb-center"><img class="button" src="'.$image_right['sizes']['medium'].'"></div></div><div class="num">'.$i.'</div></li>';
                                     $i++; 
@@ -57,11 +60,12 @@
                             $i = 1;        
                             foreach( $images as $image ):
                                 $ratio = $image['width'] > $image['height'] ? 'landscape' : 'portrait';
+                                $src = ! empty($image['sizes']['large']) ? $image['sizes']['large'] : $image['url'];
                                 echo '
                                     <div class="project-image-wrap '.$ratio.'" data-counter="'.$i.'">
-                                        <div class="imgwrap project-img">
-                                            <img src="'.$image['url'].'" data-index="'.$i.'">
-                                        </div>
+                                        <lazy-img class="imgwrap project-img">
+                                            <img data-src="'.esc_url($src).'" data-index="'.$i.'" alt="'.esc_attr($image['alt']).'" decoding="async">
+                                        </lazy-img>
                                     </div>
                                     '; 
                                 $thumbs .= '<li class="thumb"><div class="thumbwrap"><img src="'.$image['sizes']['medium'].'"></div><div class="counter">'.$i.'</div></li>';

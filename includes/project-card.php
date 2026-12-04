@@ -57,12 +57,13 @@
             if ( ! empty($hover_images) && count($hover_images) > 1 ) {
                 echo '<rollover-slider class="rollover imgwrap slide-show">';
                 foreach ( $hover_images as $image ) {
-                    echo '<img src="' . esc_url($image['url']) . '" alt="' . esc_attr($image['alt']) . '" loading="eager" decoding="sync">';
+                    $src = ! empty($image['sizes']['large']) ? $image['sizes']['large'] : $image['url'];
+                    echo '<img data-src="' . esc_url($src) . '" alt="' . esc_attr($image['alt']) . '" decoding="async">';
                 }
                 echo '</rollover-slider>';
             } else {
                 echo '<div class="rollover imgwrap">';
-                the_post_thumbnail('full');
+                the_post_thumbnail('large');
                 echo '</div>';
             }
         ?>

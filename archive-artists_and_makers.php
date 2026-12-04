@@ -24,7 +24,9 @@
                         <a href="<?php the_permalink();?>">
                             <div class="thumbnail">
                                 <lazy-img class="img-wrap imgwrap">
-                                    <?php echo '<img class="static" src="'.$thumb[0].'" width="'.$thumb[1].'" height="'.$thumb[2].'">';?>
+                                    <?php if ( $thumb ) {
+                                        echo '<img class="static" data-src="'.esc_url($thumb[0]).'" width="'.$thumb[1].'" height="'.$thumb[2].'" decoding="async">';
+                                    } ?>
                                 </lazy-img>
                             </div>
                             <h2 class="xs-text"><?php the_title();?></h2>
