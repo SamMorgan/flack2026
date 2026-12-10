@@ -347,13 +347,19 @@ class RolloverSlider extends HTMLElement {
         return;
       }
 
-      const loadImages = () => {
-        imgs.forEach((img) => {
-          if (img.dataset.src && !img.src) {
-            img.src = img.dataset.src;
-            img.removeAttribute('data-src');
-          }
-        });
+      const loadImg = (img) => {
+        if (img && img.dataset.src && !img.src) {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        }
+      };
+
+      const loadFirst = () => {
+        loadImg(imgs[0]);
+      };
+
+      const loadAll = () => {
+        imgs.forEach(loadImg);
         imagesLoaded(this, () => this.classList.add('loaded'));
       };
 
@@ -361,7 +367,7 @@ class RolloverSlider extends HTMLElement {
         const observer = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              loadImages();
+              loadFirst();
               observer.disconnect();
             }
           });
@@ -371,8 +377,11 @@ class RolloverSlider extends HTMLElement {
         });
         observer.observe(this);
       } else {
-        loadImages();
+        loadFirst();
       }
+
+      const hoverTarget = this.closest('.tooltip') || this;
+      hoverTarget.addEventListener('mouseenter', loadAll, { once: true });
   }
 
 }
