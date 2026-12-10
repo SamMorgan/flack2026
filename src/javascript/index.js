@@ -386,6 +386,25 @@ class HomeSlider extends HTMLElement {
   }
   connectedCallback(){
 
+      const loadSlideImage = (slide) => {
+        if (!slide) return;
+        const img = slide.querySelector('img[data-src]');
+        if (img && img.dataset.src) {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        }
+      };
+
+      const loadAdjacentSlides = (swiper) => {
+        const slides = swiper.slides;
+        const total = slides.length;
+        if (!total) return;
+        const idx = swiper.activeIndex;
+        loadSlideImage(slides[idx]);
+        loadSlideImage(slides[(idx + 1) % total]);
+        loadSlideImage(slides[(idx - 1 + total) % total]);
+      };
+
       let slider = new Swiper(this, {
         modules: [EffectFade, Autoplay, Pagination],
         speed: 600,
@@ -399,13 +418,18 @@ class HomeSlider extends HTMLElement {
           disableOnInteraction: true,
           //pauseOnMouseEnter: true
         },
-        lazy: {
-          loadPrevNext: true,
-        },
         pagination: {
           el: ".swiper-pagination",
           type: "fraction",
         },
+        on: {
+          init(swiper) {
+            loadAdjacentSlides(swiper);
+          },
+          slideChange(swiper) {
+            loadAdjacentSlides(swiper);
+          },
+        }
         // navigation: {
         //   nextEl: ".swiper-button-next",
         //   prevEl: ".swiper-button-prev",
